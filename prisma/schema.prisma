@@ -1,0 +1,479 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RoleName {
+  ADMIN
+  TEACHER
+  PARENT
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  PENDING
+}
+
+enum SchoolYearStatus {
+  PLANNED
+  ACTIVE
+  CLOSED
+}
+
+enum AcademicStage {
+  PREPRIMARY
+  PRIMARY
+  MIDDLE_SCHOOL
+}
+
+enum AcademicTermStatus {
+  PLANNED
+  OPEN
+  CLOSED
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  TRANSFERRED
+  WITHDRAWN
+  COMPLETED
+}
+
+enum ParentRelationship {
+  MOTHER
+  FATHER
+  GUARDIAN
+  GRANDFATHER
+  GRANDMOTHER
+  OTHER
+}
+
+enum ActivityStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum CommentCategory {
+  GENERAL
+  ACADEMIC
+  BEHAVIORAL
+  ATTENDANCE
+}
+
+enum CalendarEventType {
+  GENERAL
+  COURSE
+  EXAM
+  HOLIDAY
+}
+
+enum Weekday {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum ReportCardSnapshotType {
+  TERM
+  FINAL
+}
+
+model User {
+  id               String          @id @default(uuid()) @db.Uuid
+  email            String          @unique
+  passwordHash     String
+  refreshTokenHash String?
+  role             RoleName
+  status           UserStatus      @default(ACTIVE)
+  firstName        String
+  lastName         String
+  phone            String?
+  lastLoginAt      DateTime?
+  isActive         Boolean         @default(true)
+  deletedAt        DateTime?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  teacher          Teacher?
+  parent           Parent?
+  auditLogs        AuditLog[]
+  calendarEvents   CalendarEvent[] @relation("CalendarEventCreator")
+  generatedReports ReportCardSnapshot[] @relation("ReportCardSnapshotGenerator")
+}
+
+model Teacher {
+  id                 String                     @id @default(uuid()) @db.Uuid
+  userId             String                     @unique @db.Uuid
+  employeeCode       String?                    @unique
+  specialty          String?
+  bio                String?
+  isActive           Boolean                    @default(true)
+  deletedAt          DateTime?
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @updatedAt
+  user               User                       @relation(fields: [userId], references: [id], onDelete: Restrict)
+  assignments        TeacherSubjectAssignment[]
+  attendanceSessions AttendanceSession[]        @relation("AttendanceSessionTeacher")
+  gradeRecords       GradeRecord[]              @relation("GradeRecordTeacher")
+  comments           StudentComment[]
+}
+
+model Parent {
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String?         @unique @db.Uuid
+  firstName       String
+  lastName        String
+  email           String?         @unique
+  phonePrimary    String?         @unique
+  address         String?
+  phoneSecondary  String?
+  isActive        Boolean         @default(true)
+  deletedAt       DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  user            User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  studentLinks    StudentParent[]
+}
+
+model Student {
+  id           String          @id @default(uuid()) @db.Uuid
+  code         String          @unique
+  firstName    String
+  lastName     String
+  birthDate    DateTime?       @db.Date
+  gender       String?
+  address      String?
+  isActive     Boolean         @default(true)
+  deletedAt    DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  enrollments  Enrollment[]
+  parentLinks  StudentParent[]
+  comments     StudentComment[]
+  reportCards  ReportCardSnapshot[]
+}
+
+model StudentParent {
+  id                 String             @id @default(uuid()) @db.Uuid
+  studentId          String             @db.Uuid
+  parentId           String             @db.Uuid
+  relationship       ParentRelationship
+  isPrimaryGuardian  Boolean            @default(false)
+  isEmergencyContact Boolean            @default(false)
+  isAuthorizedPickup Boolean            @default(true)
+  isActive           Boolean            @default(true)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  student            Student            @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  parent             Parent             @relation(fields: [parentId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, parentId])
+}
+
+model SchoolYear {
+  id             String                     @id @default(uuid()) @db.Uuid
+  name           String                     @unique
+  startDate      DateTime                   @db.Date
+  endDate        DateTime                   @db.Date
+  status         SchoolYearStatus           @default(PLANNED)
+  isActive       Boolean                    @default(false)
+  createdAt      DateTime                   @default(now())
+  updatedAt      DateTime                   @updatedAt
+  terms          AcademicTerm[]
+  sections       Section[]
+  enrollments    Enrollment[]
+  assignments    TeacherSubjectAssignment[]
+  calendarEvents CalendarEvent[]
+  reportCards    ReportCardSnapshot[]
+}
+
+model AcademicTerm {
+  id               String             @id @default(uuid()) @db.Uuid
+  schoolYearId     String             @db.Uuid
+  name             String
+  termNumber       Int
+  startDate        DateTime           @db.Date
+  endDate          DateTime           @db.Date
+  weightPercentage Decimal            @db.Decimal(5, 2)
+  status           AcademicTermStatus @default(PLANNED)
+  isActive         Boolean            @default(true)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  schoolYear       SchoolYear         @relation(fields: [schoolYearId], references: [id], onDelete: Restrict)
+  activities       Activity[]
+  reportCards      ReportCardSnapshot[]
+
+  @@unique([schoolYearId, termNumber])
+  @@index([schoolYearId, isActive])
+}
+
+model Grade {
+  id             String       @id @default(uuid()) @db.Uuid
+  code           String       @unique
+  name           String       @unique
+  academicStage  AcademicStage?
+  level          Int?
+  educationStage String?
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  sections       Section[]
+  enrollments    Enrollment[]
+}
+
+model Section {
+  id             String                     @id @default(uuid()) @db.Uuid
+  name           String
+  gradeId        String                     @db.Uuid
+  schoolYearId   String                     @db.Uuid
+  capacity       Int?
+  isActive       Boolean                    @default(true)
+  createdAt      DateTime                   @default(now())
+  updatedAt      DateTime                   @updatedAt
+  grade          Grade                      @relation(fields: [gradeId], references: [id], onDelete: Restrict)
+  schoolYear     SchoolYear                 @relation(fields: [schoolYearId], references: [id], onDelete: Restrict)
+  enrollments    Enrollment[]
+  assignments    TeacherSubjectAssignment[]
+  calendarEvents CalendarEvent[]
+
+  @@unique([schoolYearId, gradeId, name])
+}
+
+model Enrollment {
+  id             String           @id @default(uuid()) @db.Uuid
+  studentId      String           @db.Uuid
+  schoolYearId   String           @db.Uuid
+  gradeId        String           @db.Uuid
+  sectionId      String           @db.Uuid
+  enrollmentDate DateTime         @default(now()) @db.Date
+  status         EnrollmentStatus @default(ACTIVE)
+  isActive       Boolean          @default(true)
+  notes          String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  student        Student          @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  schoolYear     SchoolYear       @relation(fields: [schoolYearId], references: [id], onDelete: Restrict)
+  grade          Grade            @relation(fields: [gradeId], references: [id], onDelete: Restrict)
+  section        Section          @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  gradeRecords   GradeRecord[]
+  attendance     AttendanceRecord[]
+  reportCards    ReportCardSnapshot[]
+
+  @@unique([studentId, schoolYearId])
+  @@index([sectionId, status])
+}
+
+model Subject {
+  id          String                     @id @default(uuid()) @db.Uuid
+  code        String                     @unique
+  name        String                     @unique
+  description String?
+  isActive    Boolean                    @default(true)
+  createdAt   DateTime                   @default(now())
+  updatedAt   DateTime                   @updatedAt
+  assignments TeacherSubjectAssignment[]
+}
+
+model TeacherSubjectAssignment {
+  id           String              @id @default(uuid()) @db.Uuid
+  teacherId    String              @db.Uuid
+  subjectId    String              @db.Uuid
+  schoolYearId String              @db.Uuid
+  sectionId    String              @db.Uuid
+  title        String?
+  weeklyHours  Int?
+  isActive     Boolean             @default(true)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  teacher      Teacher             @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+  subject      Subject             @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  schoolYear   SchoolYear          @relation(fields: [schoolYearId], references: [id], onDelete: Restrict)
+  section      Section             @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  activities   Activity[]
+  attendance   AttendanceSession[]
+  comments     StudentComment[]
+  events       CalendarEvent[]
+  schedules    ClassSchedule[]
+
+  @@unique([teacherId, subjectId, sectionId, schoolYearId])
+  @@index([teacherId, schoolYearId])
+}
+
+model ClassSchedule {
+  id           String                  @id @default(uuid()) @db.Uuid
+  assignmentId String                  @db.Uuid
+  dayOfWeek    Weekday
+  startTime    DateTime                @db.Time(0)
+  endTime      DateTime                @db.Time(0)
+  room         String?
+  isActive     Boolean                 @default(true)
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+  assignment   TeacherSubjectAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+
+  @@unique([assignmentId, dayOfWeek, startTime])
+  @@index([dayOfWeek, startTime])
+}
+
+model Activity {
+  id               String         @id @default(uuid()) @db.Uuid
+  assignmentId     String         @db.Uuid
+  termId           String         @db.Uuid
+  title            String
+  description      String?
+  maxScore         Decimal        @db.Decimal(5, 2)
+  weightPercentage Decimal        @db.Decimal(5, 2)
+  dueDate          DateTime?      @db.Date
+  status           ActivityStatus @default(DRAFT)
+  isActive         Boolean        @default(true)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  assignment       TeacherSubjectAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  term             AcademicTerm   @relation(fields: [termId], references: [id], onDelete: Restrict)
+  gradeRecords     GradeRecord[]
+
+  @@index([assignmentId, termId])
+}
+
+model GradeRecord {
+  id                String    @id @default(uuid()) @db.Uuid
+  activityId        String    @db.Uuid
+  enrollmentId      String    @db.Uuid
+  score             Decimal   @db.Decimal(5, 2)
+  feedback          String?
+  gradedByTeacherId String?   @db.Uuid
+  gradedAt          DateTime  @default(now())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  activity          Activity  @relation(fields: [activityId], references: [id], onDelete: Restrict)
+  enrollment        Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  gradedByTeacher   Teacher?  @relation("GradeRecordTeacher", fields: [gradedByTeacherId], references: [id], onDelete: SetNull)
+
+  @@unique([activityId, enrollmentId])
+}
+
+model AttendanceSession {
+  id               String            @id @default(uuid()) @db.Uuid
+  assignmentId     String            @db.Uuid
+  attendanceDate   DateTime          @db.Date
+  notes            String?
+  takenByTeacherId String?           @db.Uuid
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  assignment       TeacherSubjectAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  takenByTeacher   Teacher?          @relation("AttendanceSessionTeacher", fields: [takenByTeacherId], references: [id], onDelete: SetNull)
+  records          AttendanceRecord[]
+
+  @@unique([assignmentId, attendanceDate])
+}
+
+model AttendanceRecord {
+  id                  String           @id @default(uuid()) @db.Uuid
+  attendanceSessionId String           @db.Uuid
+  enrollmentId        String           @db.Uuid
+  status              AttendanceStatus
+  notes               String?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  attendanceSession   AttendanceSession @relation(fields: [attendanceSessionId], references: [id], onDelete: Restrict)
+  enrollment          Enrollment       @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+
+  @@unique([attendanceSessionId, enrollmentId])
+}
+
+model StudentComment {
+  id              String              @id @default(uuid()) @db.Uuid
+  assignmentId    String              @db.Uuid
+  studentId       String              @db.Uuid
+  teacherId       String              @db.Uuid
+  comment         String
+  category        CommentCategory     @default(GENERAL)
+  visibleToParent Boolean             @default(true)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  assignment      TeacherSubjectAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  student         Student             @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  teacher         Teacher             @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+
+  @@index([studentId, createdAt])
+}
+
+model CalendarEvent {
+  id              String                     @id @default(uuid()) @db.Uuid
+  schoolYearId    String?                    @db.Uuid
+  assignmentId    String?                    @db.Uuid
+  sectionId       String?                    @db.Uuid
+  createdByUserId String?                    @db.Uuid
+  title           String
+  description     String?
+  type            CalendarEventType
+  startsAt        DateTime
+  endsAt          DateTime?
+  isAllDay        Boolean                    @default(true)
+  isPublished     Boolean                    @default(true)
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+  schoolYear      SchoolYear?                @relation(fields: [schoolYearId], references: [id], onDelete: SetNull)
+  assignment      TeacherSubjectAssignment?  @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
+  section         Section?                   @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  createdByUser   User?                      @relation("CalendarEventCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String?  @db.Uuid
+  action     String
+  entity     String
+  entityId   String?
+  oldValues  Json?
+  newValues  Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([entity, entityId])
+}
+
+model ReportCardSnapshot {
+  id                String                  @id @default(uuid()) @db.Uuid
+  snapshotKey       String
+  version           Int
+  type              ReportCardSnapshotType
+  isOfficial        Boolean                 @default(false)
+  isLatest          Boolean                 @default(true)
+  studentId         String                  @db.Uuid
+  enrollmentId      String                  @db.Uuid
+  schoolYearId      String                  @db.Uuid
+  termId            String?                 @db.Uuid
+  generatedByUserId String?                 @db.Uuid
+  payload           Json
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+  student           Student                 @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  enrollment        Enrollment              @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  schoolYear        SchoolYear              @relation(fields: [schoolYearId], references: [id], onDelete: Restrict)
+  term              AcademicTerm?           @relation(fields: [termId], references: [id], onDelete: SetNull)
+  generatedByUser   User?                   @relation("ReportCardSnapshotGenerator", fields: [generatedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([snapshotKey, version])
+  @@index([snapshotKey, isLatest])
+  @@index([studentId, schoolYearId, createdAt])
+}
