@@ -15,6 +15,7 @@ const parseBoolean = (value: string | undefined, fallback: boolean) => {
 };
 
 export default registerAs('app', () => ({
+  version: process.env.APP_VERSION ?? process.env.npm_package_version ?? '0.1.0',
   nodeEnv: process.env.NODE_ENV ?? 'development',
   port: Number.parseInt(process.env.PORT ?? '3000', 10),
   apiPrefix: process.env.API_PREFIX ?? 'api',

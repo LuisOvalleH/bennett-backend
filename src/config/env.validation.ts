@@ -1,6 +1,7 @@
 import * as Joi from 'joi';
 
 export const envValidationSchema = Joi.object({
+  APP_VERSION: Joi.string().optional(),
   NODE_ENV: Joi.string().valid('development', 'test', 'production').default('development'),
   PORT: Joi.number().port().default(3000),
   API_PREFIX: Joi.string().default('api'),

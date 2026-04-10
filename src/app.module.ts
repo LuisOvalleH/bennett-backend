@@ -18,6 +18,7 @@ import { CommentsModule } from './modules/comments/comments.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { GradeRecordsModule } from './modules/grade-records/grade-records.module';
 import { GradesModule } from './modules/grades/grades.module';
+import { HealthModule } from './health/health.module';
 import { ParentsModule } from './modules/parents/parents.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { RolesModule } from './modules/roles/roles.module';
@@ -39,6 +40,7 @@ import { PrismaModule } from './prisma/prisma.module';
       validationSchema: envValidationSchema,
     }),
     PrismaModule,
+    HealthModule,
     AuditModule,
     AuthModule,
     UsersModule,

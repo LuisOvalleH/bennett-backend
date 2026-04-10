@@ -60,10 +60,14 @@ Estado funcional actual del sistema Bennett al cierre de esta fase.
 ## Calidad y validacion
 
 - Tests backend criticos implementados y pasando.
+- Tests e2e publicos y de auth implementados y pasando.
 - Historial de migraciones Prisma reconciliado con la base real.
 - Hardening base de seguridad y produccion aplicado.
+- Endpoints de salud y readiness disponibles para monitoreo.
+- Pipeline CI base disponible en `.github/workflows/backend-ci.yml`.
 - Checklist funcional por rol disponible en `docs/ROLE_QA_CHECKLIST.md`.
 - Formato de piloto y aceptacion disponible en `docs/UAT_SIGNOFF.md`.
+- Guias operativas y de usuario disponibles en `docs/`.
 
 ## Decision recomendada
 

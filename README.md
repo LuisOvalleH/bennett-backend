@@ -39,6 +39,7 @@ Backend profesional para el sistema escolar Colegio Bennett construido con NestJ
 - Configuración global con `ConfigModule`
 - `ValidationPipe` global
 - Swagger en `/docs`
+- Health endpoints en `/api/health` y `/api/ready`
 - Prefijo global `api`
 - `PrismaService` reutilizable
 - Autenticación base con login, refresh, logout y `/auth/me`
@@ -142,6 +143,26 @@ Para este frontend Vite, el origen local esperado normalmente es:
 
 - `http://localhost:8080`
 
+## Calidad y verificación
+
+Pruebas unitarias e integración:
+
+```bash
+npm run test
+```
+
+Pruebas e2e:
+
+```bash
+npm run test:e2e
+```
+
+Verificar estado de migraciones:
+
+```bash
+npm run prisma:migrate:status
+```
+
 ## Notas de diseño
 
 - La autenticación principal vive en NestJS, no en Supabase Auth.
@@ -153,5 +174,11 @@ Para este frontend Vite, el origen local esperado normalmente es:
 
 - Checklist de salida: [docs/GO_LIVE_CHECKLIST.md](C:/Users/luism/bennett-backend/docs/GO_LIVE_CHECKLIST.md)
 - Estado actual del producto: [docs/PRODUCT_STATUS.md](C:/Users/luism/bennett-backend/docs/PRODUCT_STATUS.md)
+- Despliegue: [docs/DEPLOYMENT.md](C:/Users/luism/bennett-backend/docs/DEPLOYMENT.md)
+- Observabilidad: [docs/OBSERVABILITY.md](C:/Users/luism/bennett-backend/docs/OBSERVABILITY.md)
+- Politica de soporte: [docs/SUPPORT_POLICY.md](C:/Users/luism/bennett-backend/docs/SUPPORT_POLICY.md)
 - QA funcional por rol: [docs/ROLE_QA_CHECKLIST.md](C:/Users/luism/bennett-backend/docs/ROLE_QA_CHECKLIST.md)
 - Piloto y aceptacion: [docs/UAT_SIGNOFF.md](C:/Users/luism/bennett-backend/docs/UAT_SIGNOFF.md)
+- Manual admin: [docs/USER_GUIDE_ADMIN.md](C:/Users/luism/bennett-backend/docs/USER_GUIDE_ADMIN.md)
+- Manual docente: [docs/USER_GUIDE_TEACHER.md](C:/Users/luism/bennett-backend/docs/USER_GUIDE_TEACHER.md)
+- Manual padres: [docs/USER_GUIDE_PARENT.md](C:/Users/luism/bennett-backend/docs/USER_GUIDE_PARENT.md)

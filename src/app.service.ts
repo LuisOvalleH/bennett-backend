@@ -11,9 +11,10 @@ export class AppService {
       this.configService.get<string>('app.nodeEnv', 'development') !== 'production',
     );
     const swaggerPath = this.configService.get<string>('app.swaggerPath', 'docs');
+    const version = this.configService.get<string>('app.version', '0.1.0');
 
     return {
-      name: 'Colegio Bennett API',
+      name: `Colegio Bennett API v${version}`,
       status: 'ok',
       docsPath: swaggerEnabled ? `/${swaggerPath}` : null,
     };

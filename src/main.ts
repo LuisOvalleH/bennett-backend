@@ -3,6 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory, Reflector } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as cookieParser from 'cookie-parser';
+import { randomUUID } from 'crypto';
+import { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
@@ -27,6 +29,41 @@ async function bootstrap(): Promise<void> {
     app.getHttpAdapter().getInstance().set('trust proxy', 1);
   }
   app.getHttpAdapter().getInstance().disable('x-powered-by');
+  app.getHttpAdapter().getInstance().use((request: Request, response: Response, next: NextFunction) => {
+    const startedAt = Date.now();
+    const requestId = request.headers['x-request-id']?.toString() || randomUUID();
+    request.headers['x-request-id'] = requestId;
+    response.setHeader('x-request-id', requestId);
+
+    response.on('finish', () => {
+      if (request.path === `/${apiPrefix}/health` || request.path === `/${apiPrefix}/ready`) {
+        return;
+      }
+
+      const durationMs = Date.now() - startedAt;
+      const actor =
+        typeof request.user === 'object' &&
+        request.user !== null &&
+        'sub' in request.user &&
+        typeof request.user.sub === 'string'
+          ? request.user.sub
+          : 'anonymous';
+      console.log(
+        JSON.stringify({
+          level: 'info',
+          type: 'http_request',
+          requestId,
+          method: request.method,
+          path: request.originalUrl,
+          statusCode: response.statusCode,
+          durationMs,
+          actor,
+        }),
+      );
+    });
+
+    next();
+  });
   app.use(helmet());
   app.use(cookieParser());
   app.enableCors({
