@@ -149,10 +149,15 @@ export class GradeRecordsService {
         termNumber: term.termNumber,
         startDate: term.startDate.toISOString().slice(0, 10),
         endDate: term.endDate.toISOString().slice(0, 10),
-        weightPercentage: Number(term.weightPercentage),
+        courseWeightPercentage: Number(term.weightPercentage),
         status: term.status,
         activityCount: (activitiesByTerm.get(term.id) ?? []).length,
         configuredWeight: Number(
+          (
+            activitiesByTerm.get(term.id) ?? []
+          ).reduce((sum, activity) => sum + Number(activity.weightPercentage), 0).toFixed(2),
+        ),
+        configuredUnitPoints: Number(
           (
             activitiesByTerm.get(term.id) ?? []
           ).reduce((sum, activity) => sum + Number(activity.weightPercentage), 0).toFixed(2),
@@ -162,7 +167,11 @@ export class GradeRecordsService {
         id: activity.id,
         title: activity.title,
         maxScore: Number(activity.maxScore),
+        gradingScalePoints: Number(activity.maxScore),
+        unitPoints: Number(activity.weightPercentage),
         weightPercentage: Number(activity.weightPercentage),
+        usesSimplePointScale:
+          Number(activity.maxScore) === Number(activity.weightPercentage),
         dueDate: activity.dueDate ? activity.dueDate.toISOString().slice(0, 10) : null,
         status: activity.status,
         term: {
@@ -294,6 +303,27 @@ export class GradeRecordsService {
         totalActivitiesCount: assignment.activities.length,
         overallAverage,
         termAverages,
+        activities: assignment.activities.map((activity) => {
+          const gradeRecord = activity.gradeRecords[0];
+
+          return {
+            id: activity.id,
+            title: activity.title,
+            dueDate: activity.dueDate ? activity.dueDate.toISOString().slice(0, 10) : null,
+            gradingScalePoints: Number(activity.maxScore),
+            unitPoints: Number(activity.weightPercentage),
+            term: activity.term
+              ? {
+                  id: activity.term.id,
+                  name: activity.term.name,
+                  termNumber: activity.term.termNumber,
+                  status: activity.term.status,
+                }
+              : null,
+            score: gradeRecord ? Number(gradeRecord.score) : null,
+            feedback: null,
+          };
+        }),
       };
     });
 

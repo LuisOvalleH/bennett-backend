@@ -153,3 +153,5 @@ Para este frontend Vite, el origen local esperado normalmente es:
 
 - Checklist de salida: [docs/GO_LIVE_CHECKLIST.md](C:/Users/luism/bennett-backend/docs/GO_LIVE_CHECKLIST.md)
 - Estado actual del producto: [docs/PRODUCT_STATUS.md](C:/Users/luism/bennett-backend/docs/PRODUCT_STATUS.md)
+- QA funcional por rol: [docs/ROLE_QA_CHECKLIST.md](C:/Users/luism/bennett-backend/docs/ROLE_QA_CHECKLIST.md)
+- Piloto y aceptacion: [docs/UAT_SIGNOFF.md](C:/Users/luism/bennett-backend/docs/UAT_SIGNOFF.md)

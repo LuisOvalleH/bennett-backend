@@ -18,6 +18,7 @@ async function bootstrap(): Promise<void> {
   const apiPrefix = configService.get<string>('app.apiPrefix', 'api');
   const frontendOrigins = configService.get<string[]>('app.frontendOrigins', []);
   const swaggerPath = configService.get<string>('app.swaggerPath', 'docs');
+  const swaggerEnabled = configService.get<boolean>('app.swaggerEnabled', nodeEnv !== 'production');
   const port = configService.get<number>('app.port', 3000);
 
   app.setGlobalPrefix(apiPrefix);
@@ -25,11 +26,30 @@ async function bootstrap(): Promise<void> {
   if (nodeEnv === 'production') {
     app.getHttpAdapter().getInstance().set('trust proxy', 1);
   }
+  app.getHttpAdapter().getInstance().disable('x-powered-by');
   app.use(helmet());
   app.use(cookieParser());
   app.enableCors({
-    origin: frontendOrigins,
+    origin: (
+      origin: string | undefined,
+      callback: (error: Error | null, allow?: boolean) => void,
+    ) => {
+      if (!origin) {
+        callback(null, true);
+        return;
+      }
+
+      if (frontendOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+
+      callback(new Error(`Origin ${origin} is not allowed by CORS.`), false);
+    },
     credentials: true,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Authorization', 'Content-Type'],
+    maxAge: 86400,
   });
   app.useGlobalPipes(
     new ValidationPipe({
@@ -43,27 +63,29 @@ async function bootstrap(): Promise<void> {
   );
   app.useGlobalFilters(new GlobalExceptionFilter(reflector));
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('Colegio Bennett API')
-    .setDescription('Professional school management API built with NestJS, Prisma and Supabase Postgres.')
-    .setVersion('1.0.0')
-    .addBearerAuth(
-      {
-        type: 'http',
-        scheme: 'bearer',
-        bearerFormat: 'JWT',
-        in: 'header',
-      },
-      'access-token',
-    )
-    .build();
+  if (swaggerEnabled) {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('Colegio Bennett API')
+      .setDescription('Professional school management API built with NestJS, Prisma and Supabase Postgres.')
+      .setVersion('1.0.0')
+      .addBearerAuth(
+        {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          in: 'header',
+        },
+        'access-token',
+      )
+      .build();
 
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup(swaggerPath, app, document, {
-    swaggerOptions: {
-      persistAuthorization: true,
-    },
-  });
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup(swaggerPath, app, document, {
+      swaggerOptions: {
+        persistAuthorization: nodeEnv !== 'production',
+      },
+    });
+  }
 
   await app.listen(port);
 }

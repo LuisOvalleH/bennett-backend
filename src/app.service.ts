@@ -1,13 +1,21 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AppService {
-  getSystemInfo(): { name: string; status: string; docsPath: string } {
+  constructor(private readonly configService: ConfigService) {}
+
+  getSystemInfo(): { name: string; status: string; docsPath: string | null } {
+    const swaggerEnabled = this.configService.get<boolean>(
+      'app.swaggerEnabled',
+      this.configService.get<string>('app.nodeEnv', 'development') !== 'production',
+    );
+    const swaggerPath = this.configService.get<string>('app.swaggerPath', 'docs');
+
     return {
       name: 'Colegio Bennett API',
       status: 'ok',
-      docsPath: '/docs',
+      docsPath: swaggerEnabled ? `/${swaggerPath}` : null,
     };
   }
 }
-

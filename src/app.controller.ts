@@ -10,8 +10,7 @@ export class AppController {
 
   @Public()
   @Get()
-  getSystemInfo(): { name: string; status: string; docsPath: string } {
+  getSystemInfo(): { name: string; status: string; docsPath: string | null } {
     return this.appService.getSystemInfo();
   }
 }
-

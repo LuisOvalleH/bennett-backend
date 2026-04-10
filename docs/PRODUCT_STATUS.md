@@ -53,9 +53,17 @@ Estado funcional actual del sistema Bennett al cierre de esta fase.
 
 - Despliegue definitivo con dominio y SSL.
 - Politica formal de backups y monitoreo.
-- Pruebas end-to-end con datos reales del colegio.
+- Ejecucion del piloto y QA funcional con datos reales del colegio.
 - Soporte opcional para `.xlsx` ademas de CSV.
 - Limpieza futura del historial de migraciones Prisma si se quiere dejar totalmente normalizado.
+
+## Calidad y validacion
+
+- Tests backend criticos implementados y pasando.
+- Historial de migraciones Prisma reconciliado con la base real.
+- Hardening base de seguridad y produccion aplicado.
+- Checklist funcional por rol disponible en `docs/ROLE_QA_CHECKLIST.md`.
+- Formato de piloto y aceptacion disponible en `docs/UAT_SIGNOFF.md`.
 
 ## Decision recomendada
 

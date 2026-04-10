@@ -361,7 +361,11 @@ export class ReportsService {
           title: activity.title,
           dueDate: activity.dueDate ? activity.dueDate.toISOString().slice(0, 10) : null,
           maxScore: Number(activity.maxScore),
+          gradingScalePoints: Number(activity.maxScore),
+          unitPoints: Number(activity.weightPercentage),
           weightPercentage: Number(activity.weightPercentage),
+          usesSimplePointScale:
+            Number(activity.maxScore) === Number(activity.weightPercentage),
           termId: activity.term.id,
           termName: activity.term.name,
           termNumber: activity.term.termNumber,
@@ -436,6 +440,7 @@ export class ReportsService {
         termNumber: term.termNumber,
         startDate: term.startDate.toISOString().slice(0, 10),
         endDate: term.endDate.toISOString().slice(0, 10),
+        courseWeightPercentage: Number(term.weightPercentage),
         weightPercentage: Number(term.weightPercentage),
         status: term.status,
       })),
@@ -446,6 +451,7 @@ export class ReportsService {
             termNumber: selectedTerm.termNumber,
             startDate: selectedTerm.startDate.toISOString().slice(0, 10),
             endDate: selectedTerm.endDate.toISOString().slice(0, 10),
+            courseWeightPercentage: Number(selectedTerm.weightPercentage),
             weightPercentage: Number(selectedTerm.weightPercentage),
             status: selectedTerm.status,
           }

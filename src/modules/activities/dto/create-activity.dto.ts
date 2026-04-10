@@ -10,6 +10,7 @@ import {
   Max,
   MaxLength,
   Min,
+  IsNumber,
   ValidateIf,
 } from 'class-validator';
 
@@ -30,15 +31,36 @@ export class CreateActivityDto {
   @MaxLength(500)
   description?: string;
 
-  @ApiProperty({ example: 25 })
-  @Min(1)
-  @Max(1000)
-  maxScore!: number;
-
-  @ApiProperty({ example: 20 })
+  @ApiPropertyOptional({
+    example: 10,
+    description:
+      'Valor de la actividad dentro de la unidad. Recomendado para el flujo escolar simplificado.',
+  })
+  @ValidateIf((object) => object.maxScore === undefined && object.weightPercentage === undefined)
+  @IsNumber()
   @Min(0.01)
   @Max(100)
-  weightPercentage!: number;
+  unitPoints?: number;
+
+  @ApiPropertyOptional({
+    example: 10,
+    description: 'Compatibilidad legacy: puntaje maximo de la actividad.',
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(0.01)
+  @Max(1000)
+  maxScore?: number;
+
+  @ApiPropertyOptional({
+    example: 10,
+    description: 'Compatibilidad legacy: peso porcentual dentro de la unidad.',
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(0.01)
+  @Max(100)
+  weightPercentage?: number;
 
   @ApiPropertyOptional({ example: '2026-03-30' })
   @IsOptional()

@@ -24,9 +24,15 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
       const payload = exception.getResponse();
+      const message =
+        typeof payload === 'string'
+          ? payload
+          : typeof payload === 'object' && payload !== null && 'message' in payload
+            ? (payload as { message?: string | string[] }).message
+            : 'Request failed';
       response.status(status).json({
         statusCode: status,
-        error: payload,
+        message,
         timestamp: new Date().toISOString(),
       });
       return;
@@ -39,10 +45,16 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           : exception.code === 'P2025'
             ? HttpStatus.NOT_FOUND
             : HttpStatus.BAD_REQUEST;
+      const message =
+        exception.code === 'P2002'
+          ? 'A record with the same unique data already exists.'
+          : exception.code === 'P2025'
+            ? 'The requested record was not found.'
+            : 'The database request could not be completed.';
 
       response.status(status).json({
         statusCode: status,
-        message: exception.message,
+        message,
         code: exception.code,
         timestamp: new Date().toISOString(),
       });
@@ -57,4 +69,3 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     });
   }
 }
-
