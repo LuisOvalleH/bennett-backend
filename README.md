@@ -1,6 +1,6 @@
-# Colegio Bennett Backend
+# Bennett School Backend
 
-Backend profesional para el sistema escolar Colegio Bennett construido con NestJS, TypeScript, Prisma y Supabase Postgres.
+Backend API for a school management platform built with NestJS, TypeScript, Prisma, JWT authentication, RBAC, audit logging, and Supabase Postgres.
 
 ## Stack
 
@@ -13,7 +13,7 @@ Backend profesional para el sistema escolar Colegio Bennett construido con NestJ
 - class-validator + class-transformer
 - Swagger / OpenAPI
 
-## Dominios preparados
+## Prepared Domains
 
 - `auth`
 - `users`
@@ -33,19 +33,19 @@ Backend profesional para el sistema escolar Colegio Bennett construido con NestJ
 - `calendar`
 - `audit`
 
-## Lo que ya incluye esta base
+## Current Capabilities
 
-- Arquitectura modular limpia para API REST
-- Configuración global con `ConfigModule`
+- Modular REST API architecture
+- Global configuration with `ConfigModule`
 - `ValidationPipe` global
-- Swagger en `/docs`
-- Health endpoints en `/api/health` y `/api/ready`
-- Prefijo global `api`
-- `PrismaService` reutilizable
-- Autenticación base con login, refresh, logout y `/auth/me`
-- RBAC con decorators y guards
-- Auditoría base para acciones críticas
-- Modelo Prisma inicial alineado con el frontend y las reglas de negocio
+- Swagger documentation at `/docs`
+- Health endpoints at `/api/health` and `/api/ready`
+- Global `api` prefix
+- Reusable `PrismaService`
+- Auth flow with login, refresh, logout, and `/auth/me`
+- RBAC with decorators and guards
+- Audit logging for critical actions
+- Initial Prisma model aligned with school management workflows
 
 ## Variables de entorno
 
@@ -170,15 +170,15 @@ npm run prisma:migrate:status
 - El esquema usa UUIDs, timestamps consistentes y desactivación en lugar de borrado físico para entidades sensibles.
 - Algunas reglas de negocio como “solo un año escolar activo” y validaciones cruzadas de inscripción deben reforzarse en servicios de dominio y, donde convenga, con migraciones SQL específicas.
 
-## Cierre Operativo
+## Operational Docs
 
-- Checklist de salida: [docs/GO_LIVE_CHECKLIST.md](C:/Users/luism/bennett-backend/docs/GO_LIVE_CHECKLIST.md)
-- Estado actual del producto: [docs/PRODUCT_STATUS.md](C:/Users/luism/bennett-backend/docs/PRODUCT_STATUS.md)
-- Despliegue: [docs/DEPLOYMENT.md](C:/Users/luism/bennett-backend/docs/DEPLOYMENT.md)
-- Observabilidad: [docs/OBSERVABILITY.md](C:/Users/luism/bennett-backend/docs/OBSERVABILITY.md)
-- Politica de soporte: [docs/SUPPORT_POLICY.md](C:/Users/luism/bennett-backend/docs/SUPPORT_POLICY.md)
-- QA funcional por rol: [docs/ROLE_QA_CHECKLIST.md](C:/Users/luism/bennett-backend/docs/ROLE_QA_CHECKLIST.md)
-- Piloto y aceptacion: [docs/UAT_SIGNOFF.md](C:/Users/luism/bennett-backend/docs/UAT_SIGNOFF.md)
-- Manual admin: [docs/USER_GUIDE_ADMIN.md](C:/Users/luism/bennett-backend/docs/USER_GUIDE_ADMIN.md)
-- Manual docente: [docs/USER_GUIDE_TEACHER.md](C:/Users/luism/bennett-backend/docs/USER_GUIDE_TEACHER.md)
-- Manual padres: [docs/USER_GUIDE_PARENT.md](C:/Users/luism/bennett-backend/docs/USER_GUIDE_PARENT.md)
+- Go-live checklist: [docs/GO_LIVE_CHECKLIST.md](docs/GO_LIVE_CHECKLIST.md)
+- Product status: [docs/PRODUCT_STATUS.md](docs/PRODUCT_STATUS.md)
+- Deployment: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+- Observability: [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md)
+- Support policy: [docs/SUPPORT_POLICY.md](docs/SUPPORT_POLICY.md)
+- Role QA checklist: [docs/ROLE_QA_CHECKLIST.md](docs/ROLE_QA_CHECKLIST.md)
+- UAT signoff: [docs/UAT_SIGNOFF.md](docs/UAT_SIGNOFF.md)
+- Admin guide: [docs/USER_GUIDE_ADMIN.md](docs/USER_GUIDE_ADMIN.md)
+- Teacher guide: [docs/USER_GUIDE_TEACHER.md](docs/USER_GUIDE_TEACHER.md)
+- Parent guide: [docs/USER_GUIDE_PARENT.md](docs/USER_GUIDE_PARENT.md)
